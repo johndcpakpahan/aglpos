@@ -42,7 +42,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <script>
 const SB_URL='https://ucjxqdlkmryrgbptynob.supabase.co',SB_KEY='sb_publishable_yRdV82Q3fT8rCHMMxTNcjQ_fAHK3A4a';
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce'}});
-const APP_V='2026-11-28a';
+const APP_V='2026-11-28b';
 const $=s=>document.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const noN=o=>{const m=String(o.order_no||'').split('-').pop();return /^\d+$/.test(m)?+m:Infinity};
@@ -109,11 +109,12 @@ function vBelum(){const U=S.orders.filter(o=>o.status==='active'&&!isSt(o)&&!o.i
 const fmtD=d=>new Date(d+'T00:00:00+07:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'});
 const fmtDL=d=>new Date(d+'T00:00:00+07:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'});
 const addDays=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
-function setRd(d){if(!d||d>today())d=today();S.rd=d;S.rsrv=[];S.ro=[];S.rerr='';loadRiwayat(1)}
+function setRd(d){if(!d||d>today())d=today();S.rd=d;S.rsrv=[];S.ro=[];S.rcash=null;S.rerr='';loadRiwayat(1)}
 async function loadRiwayat(chg){
  if(chg){S.rl=1;render()}
- const d=S.rd,{data,error}=await sb.from('orders').select('*,order_items(*)').eq('business_date',d).order('created_at');
+ const d=S.rd,[{data,error},cr]=await Promise.all([sb.from('orders').select('*,order_items(*)').eq('business_date',d).order('created_at'),sb.from('cash_sessions').select('*').eq('business_date',d).maybeSingle()]);
  if(d!==S.rd)return;
+ if(!cr.error)S.rcash=cr.data||null;
  S.rl=0;
  if(error){if(isNet(error)){S.rerr='Tidak ada koneksi. Riwayat tanggal ini belum bisa dimuat.';S.rsrv=[];project();return render()}return guard(error)}
  S.rerr='';S.rsrv=data||[];project();render()}
@@ -128,7 +129,7 @@ function vRiwayat(){
   const flags=x?pl('Dibatalkan','no'):pl(o.is_done?'Selesai':'Belum selesai',o.is_done?'ok':'no')+(st?`<span class="pill">${ic('user')}<span>Staff${o.staff_name?' · '+esc(o.staff_name):''}</span></span>`:pl(o.is_paid?'Sudah bayar':'Belum bayar',o.is_paid?'ok':'no'));
   const btns=ed&&!x?`<div class="act"><button class="ab${o.is_done?' on':''}" data-a="tog" data-k="done" data-id="${o.id}" aria-pressed="${o.is_done}" aria-label="Proses selesai">${ic('chk')}</button>${st?'':`<button class="ab${o.is_paid?' on':''}" data-a="tog" data-k="paid" data-id="${o.id}" aria-pressed="${o.is_paid}" aria-label="Sudah bayar">${ic('cash')}</button>`}<button class="ab" data-a="edit" data-id="${o.id}" aria-label="Ubah pesanan">${ic('note')}</button><button class="ab" data-a="cancel" data-id="${o.id}" aria-label="Batalkan pesanan">${ic('x')}</button></div>`:'';
   return `<div class="card"${x?' style="opacity:.65"':''}><div class="r"><b class="ttl">${ic(typeIc(o))}${esc(label(o))}</b><span class="sub" style="display:flex;align-items:center;gap:4px">${ic('clock')}${jam(o)}</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${flags}</div><div style="margin-top:2px">${itemsHtml(o)}</div>${st||x?'':`<div class="r" style="margin-top:6px"><span class="sub">Total</span><b style="font-size:17px">${rp(tot(o))}</b></div>`}${x&&o.cancel_reason?`<p class="sub" style="margin:6px 0 0">Alasan: ${esc(o.cancel_reason)}</p>`:''}${btns}</div>`};
- const sum=`<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="r"><span class="sub">Pesanan</span><b style="font-size:18px">${A.length}</b></div><div class="r"><span class="sub">Porsi ayam</span><b style="font-size:18px">${porsi}</b></div><div class="r"><span class="sub">Total nilai pesanan</span><b style="font-size:18px">${rp(nilai)}</b></div>${batal?`<div class="r"><span class="sub">Dibatalkan</span><b style="font-size:18px">${batal}</b></div>`:''}${A.some(isSt)?'<p class="sub" style="margin:0;font-size:12px">*Pesanan staff tidak dihitung</p>':''}</div>`;
+ const sum=`<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="r"><span class="sub">Pesanan</span><b style="font-size:18px">${A.length}</b></div><div class="r"><span class="sub">Porsi ayam</span><b style="font-size:18px">${porsi}</b></div><div class="r"><span class="sub">Total nilai pesanan</span><b style="font-size:18px">${rp(nilai)}</b></div>${batal?`<div class="r"><span class="sub">Dibatalkan</span><b style="font-size:18px">${batal}</b></div>`:''}${S.rcash?`<div style="border-top:1px solid #DBC4A0;margin-top:2px;padding-top:6px;display:flex;flex-direction:column;gap:2px">${[['Cash awal','cash_start','redawal'],['Cash akhir','cash_end','redakhir']].map(([l,k,a])=>`<div class="r"><span class="sub">${l}</span><span style="display:flex;align-items:center;gap:4px"><b style="font-size:18px">${S.rcash[k]==null?'-':rp(S.rcash[k])}</b>${ed?`<button class="lnk" data-a="${a}" aria-label="Ubah ${l.toLowerCase()}" style="width:44px;justify-content:center">${ic('note')}</button>`:''}</span></div>`).join('')}</div>`:''}${A.some(isSt)?'<p class="sub" style="margin:0;font-size:12px">*Pesanan staff tidak dihitung</p>':''}</div>`;
  const body=S.rl?'<p class="sub">Memuat…</p>':S.rerr?`<div class="warn">${esc(S.rerr)}</div>`:sum+(pend?'<div class="warn">⏳ Perubahan menunggu sinkron ke Google Sheet.</div>':'')+(ed&&L.length?`<button class="lnk" data-a="rsync" style="margin:0 auto">${ic('list')}Sinkron ulang ke Google Sheet</button>`:'')+(L.map(card).join('')||'<p class="sub">Tidak ada pesanan pada tanggal ini.</p>')+(ed?'':'<p class="sub" style="text-align:center">Hanya Owner yang bisa mengubah pesanan.</p>');
  return `<div class="hd" style="padding-bottom:8px"><div style="display:flex;align-items:center;gap:6px">${back('kembali')}<h1>Riwayat</h1></div></div><div class="bd" style="padding-bottom:10px"><div class="seg"><button data-a="rgeser" data-v="-1" aria-label="Hari sebelumnya" style="flex:none;width:44px">${ic('back')}</button><input class="in" type="date" data-rd="1" aria-label="Pilih tanggal" max="${today()}" value="${S.rd}" style="flex:1;text-align:center;font-weight:600;height:44px"><button data-a="rgeser" data-v="1" ${nx?'disabled':''} aria-label="Hari berikutnya" style="flex:none;width:44px;opacity:${nx?.4:1}">${ic('chev')}</button></div><p class="sub" style="text-align:center">${fmtDL(S.rd)}</p></div><div class="bd sc">${body}</div>`}
 function vTutup(){
@@ -250,14 +251,16 @@ async function simpan(){
  const p={id,business_date:cur?cur.business_date:today(),order_type:f.tipe,online_service:f.tipe==='online'?f.svc:null,table_no:f.tipe==='dine_in'?(f.meja.trim()||null):null,customer_kind:f.untuk,staff_name:f.untuk==='staff'?(f.nama.trim()||null):null,general_note:f.umum.trim()||null,items};
  const rb=S.fromR;S.cart={};S.f=F0();S.edit=null;S.fromR=0;S.tab='aktif';S.view=rb?'riwayat':'antrean';
  S.ob.push({u:uid(),t:'save',p,at:new Date().toISOString(),hist:past?1:0});if(past)qd(p.business_date);else if(cur&&cur.is_done)qs(id);saveOb();project();go(rb?'riwayat':'antrean');flush()}
-async function editCash(field){
- const lab=field==='cash_start'?'Cash awal':'Cash akhir',old=S.cash[field];
+async function editCash(field,hist){
+ const C=hist?S.rcash:S.cash;if(!C)return;
+ const lab=field==='cash_start'?'Cash awal':'Cash akhir',old=C[field];
  const v=await ask('Ubah '+lab,'Saat ini '+(old==null?'-':rp(old)),'Simpan',old==null?'':String(old),1);
  if(v===null)return;if(v==='')return alert('Isi jumlah cash dulu.');
  const n=+v;if(n===old)return;
- const r=await sb.from('cash_sessions').update({[field]:n}).eq('id',S.cash.id).select().single();if(r.error)return guard(r.error);
- S.cash=r.data;if(field==='cash_end')S.ce=String(n);
- await sb.from('cash_events').insert({session_id:S.cash.id,field,old_value:old,new_value:n,by_email:S.email});if(S.cash.closed_at){qd();saveOb();flush()}render()}
+ const r=await sb.from('cash_sessions').update({[field]:n}).eq('id',C.id).select().single();if(r.error)return guard(r.error);
+ if(hist)S.rcash=r.data;
+ if(!hist||(S.cash&&S.cash.id===C.id)){S.cash=r.data;if(field==='cash_end')S.ce=String(n)}
+ await sb.from('cash_events').insert({session_id:C.id,field,old_value:old,new_value:n,by_email:S.email});if(C.closed_at||r.data.closed_at){qd(r.data.business_date);saveOb();flush()}render()}
 async function reopen(){
  if(!await ask('Buka kembali kasir?','Kasir hari ini dibuka lagi untuk pesanan dan perubahan.','Ya, buka kembali'))return;
  const r=await sb.from('cash_sessions').update({closed_at:null,closed_by:null}).eq('id',S.cash.id).select().single();if(r.error)return guard(r.error);
@@ -303,7 +306,7 @@ document.addEventListener('click',async e=>{
  else if(a==='rgeser')setRd(addDays(S.rd,+d.v));
  else if(a==='rsync'){qd(S.rd);saveOb();render();flush()}
  else if(a==='tutup')go('tutup');
- else if(a==='edawal')editCash('cash_start');else if(a==='edakhir')editCash('cash_end');else if(a==='reopen')reopen();
+ else if(a==='edawal')editCash('cash_start');else if(a==='redawal')editCash('cash_start',1);else if(a==='redakhir')editCash('cash_end',1);else if(a==='edakhir')editCash('cash_end');else if(a==='reopen')reopen();
  else if(a==='tutupgo'){
   if(!await ask('Tutup kasir hari ini?','Cash awal '+rp(S.cash.cash_start)+', cash akhir '+rp(S.ce),'Ya, tutup'))return;
   S.busy=true;render();const r=await sb.from('cash_sessions').update({cash_end:+S.ce,closed_by:S.email,closed_at:new Date().toISOString()}).eq('id',S.cash.id).select().single();
