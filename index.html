@@ -42,7 +42,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <script>
 const SB_URL='https://ucjxqdlkmryrgbptynob.supabase.co',SB_KEY='sb_publishable_yRdV82Q3fT8rCHMMxTNcjQ_fAHK3A4a';
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce'}});
-const APP_V='2026-11-30a';
+const APP_V='2026-12-09a';
 const $=s=>document.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const noN=o=>{const m=String(o.order_no||'').split('-').pop();return /^\d+$/.test(m)?+m:Infinity};
@@ -64,7 +64,7 @@ const nm=c=>(S.menu.find(x=>x.code===c)||{}).name||c;
 const isSt=o=>o.customer_kind==='staff';
 const typeIc=o=>o.order_type==='dine_in'?'dine':o.order_type==='online'?'globe':'bag';
 const label=o=>(o.order_no?'#'+o.order_no.split('-').pop():'#Baru')+' · '+(o.order_type==='dine_in'?(o.table_no?'Dine In - M'+o.table_no:'Dine In'):o.order_type==='online'?(o.online_service||'Online'):'Take Away');
-const aktif=o=>!o.is_done||(!o.is_paid&&!isSt(o));
+const aktif=o=>!o.is_done;
 const tot=o=>isSt(o)?0:o.order_items.reduce((a,i)=>a+i.qty*i.unit_price,0);
 const summ=o=>{const m={};o.order_items.forEach(i=>m[i.menu_code]=(m[i.menu_code]||0)+i.qty);return Object.entries(m).map(([c,n])=>n+'× '+nm(c)).join(', ')};
 const minN=o=>Math.max(0,Math.round((Date.now()-new Date(o.created_at))/60000));
@@ -90,7 +90,7 @@ const vBuka=()=>`<div class="sc" style="position:relative;overflow:hidden;paddin
 function vAntrean(){
  const L=S.orders.filter(o=>o.status==='active'),A=L.filter(aktif),D=L.filter(o=>!aktif(o)),X=S.tab==='aktif'?A:D;
  const card=o=>`<div class="card${late(o)?' late':''}"><div class="r"><b class="ttl">${ic(typeIc(o))}${esc(label(o))}</b>${isSt(o)?`<span class="pill" style="max-width:55%">${ic('user')}<span style="${ell}">Staff${o.staff_name?' · '+esc(o.staff_name):''}</span></span>`:chip(o)}</div><div style="margin-top:2px">${itemsHtml(o)}</div>${isSt(o)?'':`<div class="r" style="margin-top:6px"><span class="sub">Total</span><b style="font-size:17px">${rp(tot(o))}</b></div>`}<div class="act"><button class="ab${o.is_done?' on':''}" data-a="tog" data-k="done" data-id="${o.id}" aria-pressed="${o.is_done}" aria-label="Proses selesai">${ic('chk')}</button>${isSt(o)?'':`<button class="ab${o.is_paid?' on':''}" data-a="tog" data-k="paid" data-id="${o.id}" aria-pressed="${o.is_paid}" aria-label="Sudah bayar">${ic('cash')}</button>`}<button class="ab" data-a="edit" data-id="${o.id}" aria-label="Ubah pesanan">${ic('note')}</button><button class="ab" data-a="cancel" data-id="${o.id}" aria-label="Batalkan pesanan">${ic('x')}</button></div></div>`;
- return `<div class="hd"><div><h1>Pesanan</h1><p class="sub">${A.length} pesanan aktif${S.ob.length?' · ⏳ '+S.ob.length+' menunggu sinkron':''}</p></div><button class="lnk" data-a="tutup">${ic('lock')}Tutup kasir</button></div><div class="bd sc"><div class="seg"><button class="${S.tab==='aktif'?'on':''}" data-a="tab" data-v="aktif">Aktif (${A.length})</button><button class="${S.tab==='selesai'?'on':''}" data-a="tab" data-v="selesai">Selesai</button></div>${X.map(card).join('')||'<p class="sub">Belum ada pesanan.</p>'}</div><div class="bot"><div style="display:flex;gap:8px"><button class="btn" data-a="riwayat" aria-label="Riwayat pesanan" style="width:54px;flex:none;padding:0;background:#5B5F8D">${ic('clock')}</button><button class="btn" data-a="baru" style="flex:1">${ic('plus')}Pesanan baru</button></div><button class="lnk" data-a="logout" style="margin:6px auto 0;min-height:36px;font-size:14px">Keluar (${esc(S.email)})</button><div class="sub" style="text-align:center;font-size:11px;margin:2px 0 0;opacity:.7">v${APP_V}</div></div>`}
+ return `<div class="hd"><div><h1>Pesanan</h1><p class="sub">${A.length} pesanan aktif${S.ob.length?' · ⏳ '+S.ob.length+' menunggu sinkron':''}</p></div><button class="lnk" data-a="tutup">${ic('lock')}Tutup kasir</button></div><div class="bd sc"><div class="seg"><button class="${S.tab==='aktif'?'on':''}" data-a="tab" data-v="aktif">Aktif (${A.length})</button><button class="${S.tab==='selesai'?'on':''}" data-a="tab" data-v="selesai">Selesai (${D.length})</button></div>${X.map(card).join('')||'<p class="sub">Belum ada pesanan.</p>'}</div><div class="bot"><div style="display:flex;gap:8px"><button class="btn" data-a="riwayat" aria-label="Riwayat pesanan" style="width:54px;flex:none;padding:0;background:#5B5F8D">${ic('clock')}</button><button class="btn" data-a="baru" style="flex:1">${ic('plus')}Pesanan baru</button></div><button class="lnk" data-a="logout" style="margin:6px auto 0;min-height:36px;font-size:14px">Keluar (${esc(S.email)})</button><div class="sub" style="text-align:center;font-size:11px;margin:2px 0 0;opacity:.7">v${APP_V}</div></div>`}
 function vMenu(){
  const M=S.menu.filter(m=>m.category===S.cat);
  const stp=(c,n)=>`<div class="stp"><button data-a="add" data-c="${c}" data-d="-1" aria-label="Kurangi ${esc(nm(c))}">${ic('minus')}</button><span>${n}</span><button data-a="add" data-c="${c}" data-d="1" aria-label="Tambah ${esc(nm(c))}">${ic('plus')}</button></div>`;
