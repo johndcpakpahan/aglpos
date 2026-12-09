@@ -42,7 +42,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <script>
 const SB_URL='https://ucjxqdlkmryrgbptynob.supabase.co',SB_KEY='sb_publishable_yRdV82Q3fT8rCHMMxTNcjQ_fAHK3A4a';
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce'}});
-const APP_V='2026-12-09c';
+const APP_V='2026-12-09d';
 const $=s=>document.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const noN=o=>{const m=String(o.order_no||'').split('-').pop();return /^\d+$/.test(m)?+m:Infinity};
@@ -91,7 +91,7 @@ const vBuka=()=>`<div class="sc" style="position:relative;overflow:hidden;paddin
 function vAntrean(){
  const L=S.orders.filter(o=>o.status==='active'),A=L.filter(aktif),D=L.filter(o=>!aktif(o)),X=S.tab==='aktif'?A:D;
  const card=o=>`<div class="card${late(o)?' late':''}"><div class="r"><b class="ttl">${ic(typeIc(o))}${esc(label(o))}</b>${isSt(o)?`<span class="pill" style="max-width:55%">${ic('user')}<span style="${ell}">Staff${o.staff_name?' · '+esc(o.staff_name):''}</span></span>`:chip(o)}</div><div style="margin-top:2px">${itemsHtml(o)}</div>${isSt(o)?'':`<div class="r" style="margin-top:6px"><span class="sub">Total</span><b style="font-size:17px">${rp(tot(o))}</b></div>`}<div class="act"><button class="ab${o.is_done?' on':''}" data-a="tog" data-k="done" data-id="${o.id}" aria-pressed="${o.is_done}" aria-label="Proses selesai">${ic('chk')}</button>${isSt(o)?'':`<button class="ab${o.is_paid?' on':''}" data-a="tog" data-k="paid" data-id="${o.id}" aria-pressed="${o.is_paid}" aria-label="Sudah bayar">${ic('cash')}</button>`}<button class="ab" data-a="edit" data-id="${o.id}" aria-label="Ubah pesanan">${ic('note')}</button><button class="ab" data-a="cancel" data-id="${o.id}" aria-label="Batalkan pesanan">${ic('x')}</button></div></div>`;
- return `<div class="hd"><div><h1>Pesanan</h1><p class="sub">${A.length} pesanan aktif · ${porsiAyam(A)} porsi ayam${S.ob.length?' · ⏳ '+S.ob.length+' menunggu sinkron':''}</p></div><button class="lnk" data-a="tutup">${ic('lock')}Tutup kasir</button></div><div class="bd sc"><div class="seg"><button class="${S.tab==='aktif'?'on':''}" data-a="tab" data-v="aktif">Aktif (${A.length}) · ${porsiAyam(A)} porsi</button><button class="${S.tab==='selesai'?'on':''}" data-a="tab" data-v="selesai">Selesai (${D.length}) · ${porsiAyam(D)} porsi</button></div>${X.map(card).join('')||'<p class="sub">Belum ada pesanan.</p>'}</div><div class="bot"><div style="display:flex;gap:8px"><button class="btn" data-a="riwayat" aria-label="Riwayat pesanan" style="width:54px;flex:none;padding:0;background:#5B5F8D">${ic('clock')}</button><button class="btn" data-a="baru" style="flex:1">${ic('plus')}Pesanan baru</button></div><button class="lnk" data-a="logout" style="margin:6px auto 0;min-height:36px;font-size:14px">Keluar (${esc(S.email)})</button><div class="sub" style="text-align:center;font-size:11px;margin:2px 0 0;opacity:.7">v${APP_V}</div></div>`}
+ return `<div class="hd"><div><h1>Pesanan</h1><p class="sub">${A.length} pesanan aktif · ${porsiAyam(A)} porsi ayam${S.ob.length?' · ⏳ '+S.ob.length+' menunggu sinkron':''}${S.fail.length?' · ⚠ '+S.fail.length+' gagal':''}</p></div><button class="lnk" data-a="tutup">${ic('lock')}Tutup kasir</button></div><div class="bd sc">${S.fail.length?`<div class="card" style="border:2px solid #C0392B;background:#FBE3DE"><b>⚠ ${S.fail.length} perubahan gagal tersimpan ke server</b><p class="sub" style="margin:4px 0 8px">Pesanan masih ada di HP ini, tapi belum masuk ke server. Kirim ulang sekarang.</p><div style="display:flex;gap:8px"><button class="btn" data-a="retryfail" style="flex:1">Coba kirim ulang</button><button class="lnk" data-a="copyfail">Salin data</button></div></div>`:''}<div class="seg"><button class="${S.tab==='aktif'?'on':''}" data-a="tab" data-v="aktif">Aktif (${A.length}) · ${porsiAyam(A)} porsi</button><button class="${S.tab==='selesai'?'on':''}" data-a="tab" data-v="selesai">Selesai (${D.length}) · ${porsiAyam(D)} porsi</button></div>${X.map(card).join('')||'<p class="sub">Belum ada pesanan.</p>'}</div><div class="bot"><div style="display:flex;gap:8px"><button class="btn" data-a="riwayat" aria-label="Riwayat pesanan" style="width:54px;flex:none;padding:0;background:#5B5F8D">${ic('clock')}</button><button class="btn" data-a="baru" style="flex:1">${ic('plus')}Pesanan baru</button></div><button class="lnk" data-a="logout" style="margin:6px auto 0;min-height:36px;font-size:14px">Keluar (${esc(S.email)})</button><div class="sub" style="text-align:center;font-size:11px;margin:2px 0 0;opacity:.7">v${APP_V}</div></div>`}
 function vMenu(){
  const M=S.menu.filter(m=>m.category===S.cat);
  const stp=(c,n)=>`<div class="stp"><button data-a="add" data-c="${c}" data-d="-1" aria-label="Kurangi ${esc(nm(c))}">${ic('minus')}</button><span>${n}</span><button data-a="add" data-c="${c}" data-d="1" aria-label="Tambah ${esc(nm(c))}">${ic('plus')}</button></div>`;
@@ -154,13 +154,18 @@ function ask(t,s,y,inp,num){return new Promise(res=>{const m=$('#md');m.innerHTM
 async function guard(e){const {data:r}=await sb.rpc('app_role');if(!r){S.err='Sesi berakhir. Masuk lagi.';await sb.auth.signOut();return}alert('Gagal: '+e.message)}
 const LS=(k,v)=>{try{return v===undefined?JSON.parse(localStorage.getItem(k)||'null'):localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const saveOb=()=>LS('agl_ob',S.ob);S.ob=LS('agl_ob')||[];
+S.fail=LS('agl_fail')||[];const saveFail=()=>LS('agl_fail',S.fail);
+const errKind=e=>{const m=String((e&&e.message)||''),c=String((e&&e.code)||''),st=+(e&&e.status)||0;
+ if(/jwt|expired|not authenticated|invalid claim/i.test(m)||c==='PGRST301'||st===401)return'auth';
+ if(/^(22|23|42|P0)/.test(c)&&c!=='23505')return'perm';
+ return'retry'};
 const isNet=e=>!navigator.onLine||/fetch|network|load failed/i.test((e&&e.message)||'');
 const SYNC_URL='https://script.google.com/macros/s/AKfycbyGIJpeR9WGlQmYHILeYzXIT3wpyZ2PmxKikdDcEG8WblqnU7uwG-i2FJqHeqLq6wkLMA/exec';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const qs=id=>{if(!S.ob.some(x=>x.t==='sheet'&&x.id===id&&!x.fl))S.ob.push({u:uid(),t:'sheet',id})};
 const qd=(d=today())=>{if(!S.ob.some(x=>x.t==='sheet'&&x.date===d&&!x.fl))S.ob.push({u:uid(),t:'sheet',date:d})};const sq=o=>o.business_date&&o.business_date!==today()?qd(o.business_date):qs(o.id);const fo=id=>S.orders.find(x=>x.id===id)||S.ro.find(x=>x.id===id);const canEdit=()=>S.role==='owner';
 function proj(src,date){const L=JSON.parse(JSON.stringify(src||[]));
- for(const op of S.ob){
+ for(const op of [...S.fail,...S.ob]){
   if(op.t==='save'){const p=op.p,i=L.findIndex(x=>x.id===p.id);if(i<0&&p.business_date!==date)continue;const o=i>=0?L[i]:{id:p.id,order_no:'',created_at:op.at,is_done:false,is_paid:false,status:'active'};
    Object.assign(o,{order_type:p.order_type,online_service:p.online_service||null,table_no:p.table_no||null,customer_kind:p.customer_kind,staff_name:p.staff_name||null,general_note:p.general_note||null,business_date:p.business_date,order_items:p.items.map(x=>({...x}))});o._p=1;if(i<0)L.push(o)}
   else if(op.t==='flag'){const o=L.find(x=>x.id===op.id);if(o){o[op.f==='done'?'is_done':'is_paid']=op.v;o._p=1}}
@@ -211,7 +216,12 @@ async function flush(){
     continue}
    const grp=op.t==='flag'?takeFlags(op):[op];
    try{await runOp(op,grp);grp.forEach(commit);S.ob=S.ob.filter(x=>!grp.includes(x));saveOb();project();render()}
-   catch(e){if(isNet(e))break;S.ob=S.ob.filter(x=>!grp.includes(x));saveOb();alert('Perubahan gagal disimpan: '+e.message)}}
+   catch(e){if(isNet(e))break;
+    const k=errKind(e);
+    if(k==='auth'){op.n=(op.n||0)+1;saveOb();if(op.n<=3){try{await sb.auth.refreshSession()}catch(_){}await sleep(1200);continue}break}
+    if(k==='retry'){op.n=(op.n||0)+1;saveOb();if(op.n<6){await sleep(Math.min(800*2**op.n,8000));continue}}
+    S.ob=S.ob.filter(x=>!grp.includes(x));S.fail.push(...grp.map(x=>({...x,err:String(e.message||e).slice(0,200),ft:new Date().toISOString()})));saveFail();saveOb();project();render();
+    alert('⚠ Pesanan BELUM tersimpan ke server dan disimpan sementara di HP ini. Jangan tutup aplikasi, tekan "Coba kirim ulang" di halaman Pesanan.\n\n'+(e.message||''))}}
   try{await flushEv()}catch(e){}
  }finally{S.flushing=false}
  await loadOrders();if(S.view==='riwayat')await loadRiwayat();render()}
@@ -277,6 +287,8 @@ document.addEventListener('click',async e=>{
   else if(r.error){S.busy=false;render();return guard(r.error)}else S.cash=r.data;
   S.busy=false;await loadOrders();go('antrean')}
  else if(a==='tab'){S.tab=d.v;render()}
+ else if(a==='retryfail'){S.fail.forEach(x=>{delete x.err;delete x.ft;x.n=0});S.ob.push(...S.fail);S.fail=[];saveFail();saveOb();project();render();flush()}
+ else if(a==='copyfail'){const t=JSON.stringify(S.fail,null,1);try{await navigator.clipboard.writeText(t);alert('Data disalin.')}catch(e){prompt('Salin data ini:',t)}}
  else if(a==='baru'||a==='menu')go('menu');
  else if(a==='kembali'){const rb=S.edit&&S.fromR,fr=S.view==='riwayat'&&(S.rfrom==='buka'||S.rfrom==='ditutup');if(S.edit){S.edit=null;S.cart={};S.f=F0()}S.fromR=0;go(rb?'riwayat':fr?S.rfrom:'antrean')}
  else if(a==='lay'){S.lay=d.v;localStorage.setItem('lay',d.v);render()}
@@ -309,7 +321,7 @@ document.addEventListener('click',async e=>{
  else if(a==='tutup'){go('tutup');if(S.ob.length||S.ev.length)await flush();await loadOrders();if(S.view==='tutup')render()}
  else if(a==='edawal')editCash('cash_start');else if(a==='redawal')editCash('cash_start',1);else if(a==='redakhir')editCash('cash_end',1);else if(a==='edakhir')editCash('cash_end');else if(a==='reopen')reopen();
  else if(a==='tutupgo'){
-  {const un=S.orders.filter(o=>o.status==='active'&&!o.is_done).length;if(un)return alert(un+' pesanan belum selesai. Tandai selesai dulu.');if(!S.ce)return alert('Isi cash akhir dulu.');if(S.ob.length||S.ev.length){await flush();if(S.ob.length||S.ev.length)return alert('Data belum tersinkron. Cek internet lalu coba lagi.')}}
+  {const un=S.orders.filter(o=>o.status==='active'&&!o.is_done).length;if(un)return alert(un+' pesanan belum selesai. Tandai selesai dulu.');if(!S.ce)return alert('Isi cash akhir dulu.');if(S.fail.length)return alert('Ada '+S.fail.length+' perubahan yang gagal tersimpan. Tekan "Coba kirim ulang" di halaman Pesanan dulu.');if(S.ob.length||S.ev.length){await flush();if(S.ob.length||S.ev.length)return alert('Data belum tersinkron. Cek internet lalu coba lagi.')}}
   if(!await ask('Tutup kasir hari ini?','Cash awal '+rp(S.cash.cash_start)+', cash akhir '+rp(S.ce),'Ya, tutup'))return;
   S.busy=true;render();const r=await sb.from('cash_sessions').update({cash_end:+S.ce,closed_by:S.email,closed_at:new Date().toISOString()}).eq('id',S.cash.id).select().single();
   S.busy=false;if(r.error){render();return guard(r.error)}S.cash=r.data;qd();saveOb();go('ditutup');flush()}
